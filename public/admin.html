@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel - Canadian Solar</title>
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+
+  <!-- ============ LOGIN ============ -->
+  <div class="login-screen" id="loginScreen" hidden>
+    <form class="login-card" id="loginForm">
+      <h1 class="login-title">Admin Login</h1>
+      <div class="alert alert--error" id="loginAlert" hidden></div>
+
+      <label class="lbl" for="username">Username</label>
+      <input class="inp" type="text" id="username" autocomplete="username" required>
+
+      <label class="lbl" for="password">Password</label>
+      <input class="inp" type="password" id="password" autocomplete="current-password" required>
+
+      <button class="btn btn--primary btn--block" type="submit" id="loginBtn">Sign In</button>
+    </form>
+  </div>
+
+  <!-- ============ APP ============ -->
+  <div class="app" id="app" hidden>
+
+    <header class="topbar">
+      <div class="topbar__brand">Canadian Solar <span>Admin</span></div>
+      <nav class="topbar__nav">
+        <button class="tab is-active" data-view="dashboard">Dashboard</button>
+        <button class="tab" data-view="modules">Serial Numbers</button>
+        <button class="tab" data-view="add">Add</button>
+        <button class="tab" data-view="import">Bulk Import</button>
+        <button class="tab" data-view="settings">Settings</button>
+      </nav>
+      <div class="topbar__user">
+        <span id="whoami"></span>
+        <button class="btn btn--ghost btn--sm" id="logoutBtn">Log out</button>
+      </div>
+    </header>
+
+    <main class="main">
+
+      <!-- ---------- Dashboard ---------- -->
+      <section class="view is-active" data-view="dashboard">
+        <h1 class="view__title">Dashboard</h1>
+
+        <div class="stats">
+          <div class="stat">
+            <div class="stat__value" id="statModules">–</div>
+            <div class="stat__label">Serial numbers</div>
+          </div>
+          <div class="stat">
+            <div class="stat__value" id="statQueries">–</div>
+            <div class="stat__label">Total customer lookups</div>
+          </div>
+          <div class="stat">
+            <div class="stat__value" id="statFailed">–</div>
+            <div class="stat__label">Not-found lookups</div>
+          </div>
+        </div>
+
+        <div class="cols">
+          <div class="panel">
+            <h2 class="panel__title">Recent lookups</h2>
+            <table class="table">
+              <thead>
+                <tr><th>Serial</th><th>Result</th><th>When</th></tr>
+              </thead>
+              <tbody id="recentBody">
+                <tr><td colspan="3" class="muted">Loading…</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="panel">
+            <h2 class="panel__title">Most checked</h2>
+            <table class="table">
+              <thead>
+                <tr><th>Serial</th><th>Times</th></tr>
+              </thead>
+              <tbody id="topBody">
+                <tr><td colspan="2" class="muted">Loading…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- Modules list ---------- -->
+      <section class="view" data-view="modules">
+        <h1 class="view__title">Serial Numbers</h1>
+
+        <div class="toolbar">
+          <input class="inp inp--search" type="search" id="searchInput"
+                 placeholder="Search serial, importer or type…">
+          <span class="spacer"></span>
+          <a class="btn btn--ghost" href="/api/admin/export">Export CSV</a>
+        </div>
+
+        <div class="panel panel--flush">
+          <table class="table table--list">
+            <thead>
+              <tr>
+                <th>Serial Number</th>
+                <th>Module Type</th>
+                <th>Grade</th>
+                <th>Country</th>
+                <th>Importer</th>
+                <th>Production</th>
+                <th>Shipment</th>
+                <th class="num">Queries</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="modulesBody">
+              <tr><td colspan="9" class="muted">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pager">
+          <button class="btn btn--ghost btn--sm" id="prevPage">Previous</button>
+          <span id="pageInfo" class="muted"></span>
+          <button class="btn btn--ghost btn--sm" id="nextPage">Next</button>
+        </div>
+      </section>
+
+      <!-- ---------- Add single ---------- -->
+      <section class="view" data-view="add">
+        <h1 class="view__title">Add Serial Number</h1>
+        <p class="view__hint">
+          Blank fields use the defaults from <strong>Settings</strong>. Production and
+          shipment dates are calculated from today and then stay fixed.
+        </p>
+
+        <div class="panel panel--form">
+          <div class="alert alert--error" id="addAlert" hidden></div>
+          <div class="alert alert--ok" id="addOk" hidden></div>
+
+          <form id="addForm">
+            <div class="grid2">
+              <div class="fld">
+                <label class="lbl" for="a_serial">Serial Number <span class="req">*</span></label>
+                <input class="inp" id="a_serial" required autocomplete="off">
+              </div>
+              <div class="fld">
+                <label class="lbl" for="a_type">Module Type</label>
+                <input class="inp" id="a_type" placeholder="(default)">
+              </div>
+              <div class="fld">
+                <label class="lbl" for="a_grade">Module Grade</label>
+                <select class="inp" id="a_grade">
+                  <option value="">(default)</option>
+                  <option value="A">A</option>
+                  <option value="B">B</option>
+                  <option value="C">C</option>
+                </select>
+              </div>
+              <div class="fld">
+                <label class="lbl" for="a_country">Ship to Country</label>
+                <input class="inp" id="a_country" placeholder="(default)">
+              </div>
+              <div class="fld">
+                <label class="lbl" for="a_importer">Importer's Name</label>
+                <input class="inp" id="a_importer" placeholder="(default)">
+              </div>
+              <div class="fld"></div>
+              <div class="fld">
+                <label class="lbl" for="a_prod">Date of Production</label>
+                <input class="inp" id="a_prod" type="date">
+                <small class="hint" id="a_prodHint"></small>
+              </div>
+              <div class="fld">
+                <label class="lbl" for="a_ship">Date of Shipment</label>
+                <input class="inp" id="a_ship" type="date">
+                <small class="hint" id="a_shipHint"></small>
+              </div>
+            </div>
+
+            <button class="btn btn--primary" type="submit">Add Serial Number</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ---------- Bulk import ---------- -->
+      <section class="view" data-view="import">
+        <h1 class="view__title">Bulk Import</h1>
+
+        <div class="panel panel--form">
+          <div class="alert alert--error" id="impAlert" hidden></div>
+          <div class="alert alert--ok" id="impOk" hidden></div>
+
+          <div class="fld">
+            <label class="lbl">Format</label>
+            <div class="radios">
+              <label><input type="radio" name="fmt" value="list" checked> Serial list</label>
+              <label><input type="radio" name="fmt" value="csv"> CSV</label>
+              <label><input type="radio" name="fmt" value="json"> JSON</label>
+            </div>
+          </div>
+
+          <div class="fmt-help" id="fmtHelp"></div>
+
+          <div class="fld">
+            <label class="lbl" for="impText">Paste data</label>
+            <textarea class="inp inp--area" id="impText" rows="12" spellcheck="false"></textarea>
+          </div>
+
+          <div class="fld">
+            <label class="lbl" for="impFile">…or upload a file</label>
+            <input class="inp" type="file" id="impFile" accept=".csv,.txt,.json">
+          </div>
+
+          <div class="fld">
+            <label class="lbl">If a serial already exists</label>
+            <div class="radios">
+              <label><input type="radio" name="impMode" value="skip" checked> Skip it</label>
+              <label><input type="radio" name="impMode" value="update"> Update it</label>
+            </div>
+          </div>
+
+          <button class="btn btn--primary" id="impBtn">Import</button>
+
+          <div id="impReport" class="report" hidden></div>
+        </div>
+      </section>
+
+      <!-- ---------- Settings ---------- -->
+      <section class="view" data-view="settings">
+        <h1 class="view__title">Settings</h1>
+        <p class="view__hint">
+          These values prefill every new serial number. Changing them does not affect
+          serials that are already saved.
+        </p>
+
+        <div class="panel panel--form">
+          <div class="alert alert--error" id="setAlert" hidden></div>
+          <div class="alert alert--ok" id="setOk" hidden></div>
+
+          <form id="settingsForm">
+            <h2 class="panel__title">Default module details</h2>
+            <div class="grid2">
+              <div class="fld">
+                <label class="lbl" for="s_type">Module Type</label>
+                <input class="inp" id="s_type">
+              </div>
+              <div class="fld">
+                <label class="lbl" for="s_grade">Module Grade</label>
+                <select class="inp" id="s_grade">
+                  <option value="A">A</option>
+                  <option value="B">B</option>
+                  <option value="C">C</option>
+                </select>
+              </div>
+              <div class="fld">
+                <label class="lbl" for="s_country">Ship to Country</label>
+                <input class="inp" id="s_country">
+              </div>
+              <div class="fld">
+                <label class="lbl" for="s_importer">Importer's Name</label>
+                <input class="inp" id="s_importer">
+              </div>
+            </div>
+
+            <h2 class="panel__title">Date calculation</h2>
+            <div class="grid2">
+              <div class="fld">
+                <label class="lbl" for="s_prodOff">Production date — months before upload</label>
+                <input class="inp" id="s_prodOff" type="number" min="0" max="120">
+              </div>
+              <div class="fld">
+                <label class="lbl" for="s_shipOff">Shipment date — months before upload</label>
+                <input class="inp" id="s_shipOff" type="number" min="0" max="120">
+              </div>
+            </div>
+            <p class="hint" id="offsetPreview"></p>
+
+            <button class="btn btn--primary" type="submit">Save Settings</button>
+          </form>
+        </div>
+
+        <div class="panel panel--form">
+          <h2 class="panel__title">Change password</h2>
+          <div class="alert alert--error" id="pwAlert" hidden></div>
+          <div class="alert alert--ok" id="pwOk" hidden></div>
+
+          <form id="pwForm">
+            <div class="grid2">
+              <div class="fld">
+                <label class="lbl" for="pw_current">Current password</label>
+                <input class="inp" id="pw_current" type="password" autocomplete="current-password">
+              </div>
+              <div class="fld">
+                <label class="lbl" for="pw_new">New password (min 8 characters)</label>
+                <input class="inp" id="pw_new" type="password" autocomplete="new-password">
+              </div>
+            </div>
+            <button class="btn btn--primary" type="submit">Update Password</button>
+          </form>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ============ EDIT MODAL ============ -->
+  <div class="modal" id="editModal" hidden>
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__box" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+      <h2 class="modal__title" id="editTitle">Edit Serial Number</h2>
+      <div class="alert alert--error" id="editAlert" hidden></div>
+
+      <form id="editForm">
+        <input type="hidden" id="e_id">
+        <div class="grid2">
+          <div class="fld">
+            <label class="lbl" for="e_serial">Serial Number</label>
+            <input class="inp" id="e_serial" required>
+          </div>
+          <div class="fld">
+            <label class="lbl" for="e_type">Module Type</label>
+            <input class="inp" id="e_type">
+          </div>
+          <div class="fld">
+            <label class="lbl" for="e_grade">Module Grade</label>
+            <select class="inp" id="e_grade">
+              <option value="A">A</option>
+              <option value="B">B</option>
+              <option value="C">C</option>
+            </select>
+          </div>
+          <div class="fld">
+            <label class="lbl" for="e_country">Ship to Country</label>
+            <input class="inp" id="e_country">
+          </div>
+          <div class="fld">
+            <label class="lbl" for="e_importer">Importer's Name</label>
+            <input class="inp" id="e_importer">
+          </div>
+          <div class="fld"></div>
+          <div class="fld">
+            <label class="lbl" for="e_prod">Date of Production</label>
+            <input class="inp" id="e_prod" type="date">
+          </div>
+          <div class="fld">
+            <label class="lbl" for="e_ship">Date of Shipment</label>
+            <input class="inp" id="e_ship" type="date">
+          </div>
+        </div>
+
+        <div class="modal__actions">
+          <button class="btn btn--ghost" type="button" data-close>Cancel</button>
+          <button class="btn btn--primary" type="submit">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/admin.js"></script>
+</body>
+</html>

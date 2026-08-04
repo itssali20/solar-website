@@ -1,0 +1,325 @@
+/* ---------- Reset ---------- */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Times New Roman", Times, serif;
+  color: #000;
+  background: #FFFDF2;
+  /* Room for the fixed footer so content never hides behind it. */
+  padding-bottom: 64px;
+  /* The card and its contents must never push the page sideways. */
+  overflow-x: hidden;
+}
+
+/* ---------- Fixed hero background ----------
+   The orange grid + panels stay locked to the viewport while the page
+   scrolls over them, exactly like the reference site. */
+.hero {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 330px;
+  background-image: url("../images/solar.png");
+  /* Stretch the artwork to the band's exact box so the whole composition
+     (grid + both panel clusters) stays visible instead of being cropped. */
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-color: #F9AC4E;
+  z-index: 0;
+}
+
+/* ---------- Header ----------
+   A white bar inset from the viewport edges, floating over the hero so a
+   sliver of the orange grid shows above and to the sides of it. */
+.site-header {
+  position: relative;
+  z-index: 3;
+  background: #fff;
+  padding: 14px 22px;
+  margin: 12px 14px 0;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.logo-mark {
+  width: 46px;
+  height: 40px;
+  flex-shrink: 0;
+}
+
+.logo-text {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 33px;
+  font-weight: 700;
+  color: #E2231A;
+  letter-spacing: -0.6px;
+  line-height: 1;
+}
+
+/* ---------- Page / card ---------- */
+.page {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  padding: 0 20px 60px;
+  /* Pushes the card down so it overlaps the lower part of the hero. */
+  margin-top: 100px;
+}
+
+.card {
+  position: relative;
+  width: 100%;
+  max-width: 700px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 4px 22px rgba(0, 0, 0, 0.09);
+  padding: 56px 76px 64px;
+}
+
+.card__title {
+  margin: 0;
+  font-size: 46px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.5px;
+}
+
+.card__rule {
+  border: 0;
+  border-top: 3px solid #000;
+  margin: 18px 0 30px;
+}
+
+/* ---------- Form ---------- */
+.field-label {
+  display: block;
+  font-size: 24px;
+  margin-bottom: 12px;
+}
+
+.text-input {
+  width: 100%;
+  height: 52px;
+  padding: 0 16px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 17px;
+  color: #333;
+  background: #fff;
+  border: 1px solid #DCDCDC;
+  border-radius: 6px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.text-input::placeholder {
+  color: #B8B8B8;
+}
+
+.text-input:focus {
+  border-color: #E31E24;
+  box-shadow: 0 0 0 2px rgba(227, 30, 36, 0.12);
+}
+
+/* Serial-number hint image */
+.hint {
+  margin: 22px 0 0;
+}
+
+.hint img {
+  display: block;
+  width: 100%;
+  max-width: 450px;
+  height: auto;
+  border: 1px solid #E8E8E8;
+}
+
+.hint__caption {
+  margin-top: 10px;
+  font-size: 20px;
+  line-height: 1.45;
+  color: #000;
+}
+
+/* Verification code row */
+.captcha-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 34px;
+}
+
+.text-input--captcha {
+  flex: 0 1 335px;
+}
+
+.captcha-canvas {
+  width: 210px;
+  height: 60px;
+  cursor: pointer;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+/* Field label spacing above captcha block */
+.hint + .field-label {
+  margin-top: 26px;
+}
+
+/* ---------- Submit ---------- */
+.submit-btn {
+  width: 100%;
+  height: 58px;
+  background: #D0021B;
+  color: #fff;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.submit-btn:hover  { background: #B80017; }
+.submit-btn:active { background: #A30015; }
+
+/* ---------- Alerts ---------- */
+.alert {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 16px;
+  line-height: 1.45;
+  padding: 13px 16px;
+  border-radius: 6px;
+  margin-bottom: 24px;
+  border: 1px solid transparent;
+}
+
+.alert--error {
+  background: #FDECEE;
+  border-color: #F5C2C7;
+  color: #A3161C;
+}
+
+.alert--warn {
+  background: #FFF6E0;
+  border-color: #F3DFA8;
+  color: #8A5D00;
+}
+
+/* ---------- Result panel ---------- */
+.result {
+  margin-top: 36px;
+  padding-top: 30px;
+  border-top: 3px solid #000;
+}
+
+.result__title {
+  margin: 0 0 20px;
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.result__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 16px;
+}
+
+.result__table th,
+.result__table td {
+  border: 1px solid #E0E0E0;
+  padding: 13px 16px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.result__table th {
+  width: 42%;
+  background: #F7F7F7;
+  font-weight: 700;
+  color: #333;
+}
+
+.result__table td {
+  color: #111;
+  word-break: break-word;
+}
+
+.result__note {
+  margin: 20px 0 0;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 15px;
+  color: #12833F;
+}
+
+/* ---------- Footer ---------- */
+/* Pinned to the bottom of the viewport, as on the reference site. */
+.site-footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  background: #595959;
+  color: #fff;
+  font-size: 17px;
+  padding: 18px 30px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 26px;
+}
+
+.footer__link {
+  color: #6BA8FF;
+  text-decoration: none;
+}
+
+.footer__link:hover { text-decoration: underline; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 860px) {
+  .hero  { height: 280px; }
+  .page  { margin-top: 84px; }
+  .card  { padding: 40px 32px 46px; }
+  .card__title    { font-size: 36px; }
+  .field-label    { font-size: 20px; }
+  .hint__caption  { font-size: 17px; }
+}
+
+@media (max-width: 620px) {
+  .logo-text   { font-size: 28px; }
+  .logo-mark   { width: 44px; height: 38px; }
+  .hero        { height: 215px; }
+  .page        { margin-top: 60px; padding-bottom: 40px; }
+  .card        { padding: 32px 22px 38px; }
+  .card__title { font-size: 30px; }
+  body         { padding-bottom: 96px; }
+
+  .captcha-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .text-input--captcha { flex: 1 1 auto; }
+  .captcha-canvas      { align-self: flex-start; }
+
+  .site-footer {
+    gap: 8px;
+    font-size: 14px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module Authenticity - Canadian Solar</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="site-header">
+    <a href="#" class="logo">
+      <svg class="logo-mark" viewBox="0 0 64 56" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- Sun rays fanning up-right, warm orange through to red -->
+        <path d="M2 47 L20 34 L24 41 L7 52 Z"            fill="#F7A81B"/>
+        <path d="M11 26 L28 27 L27 35 L10 33 Z"          fill="#F7A81B"/>
+        <path d="M20 10 L33 22 L28 27 L16 15 Z"          fill="#F9B233"/>
+        <path d="M36 3 L38 21 L31 22 L29 5 Z"            fill="#EF7D1A"/>
+        <path d="M53 5 L44 21 L38 18 L46 3 Z"            fill="#E63329"/>
+        <path d="M62 20 L47 27 L45 20 L60 14 Z"          fill="#D91F26"/>
+      </svg>
+      <span class="logo-text">CanadianSolar</span>
+    </a>
+  </header>
+
+  <!-- Fixed hero: orange grid + solar panels -->
+  <div class="hero"></div>
+
+  <!-- Main -->
+  <main class="page">
+
+    <section class="card" role="region" aria-labelledby="card-title">
+      <h1 class="card__title" id="card-title">Module Authenticity</h1>
+      <hr class="card__rule">
+
+      <div class="alert" id="formAlert" role="alert" hidden></div>
+
+      <form id="authForm" novalidate>
+        <label class="field-label" for="serialNumber">Input Product Serial Number</label>
+        <input
+          type="text"
+          id="serialNumber"
+          name="serialNumber"
+          class="text-input"
+          placeholder="Please input the product serial number"
+          autocomplete="off">
+
+        <figure class="hint">
+          <img src="images/serial-location.png" alt="Module serial number location on the panel label">
+          <figcaption class="hint__caption">
+            Module serial numberlocation（A string of numbers&amp;letter combinations）
+          </figcaption>
+        </figure>
+
+        <label class="field-label" for="captchaInput">Input Verification Code</label>
+        <div class="captcha-row">
+          <input
+            type="text"
+            id="captchaInput"
+            name="captcha"
+            class="text-input text-input--captcha"
+            placeholder="Please input the verification"
+            autocomplete="off">
+          <canvas
+            id="captchaCanvas"
+            class="captcha-canvas"
+            width="210"
+            height="60"
+            role="img"
+            aria-label="Verification code image. Click to refresh."
+            title="Click to refresh"></canvas>
+        </div>
+
+        <button type="submit" class="submit-btn" id="submitBtn">Submit</button>
+      </form>
+
+      <div class="result" id="result" hidden></div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <span class="footer__copy">Copyright &copy; Canadian Solar. All rights reserved</span>
+    <span class="footer__icp">苏ICP备15005005号-3</span>
+    <a class="footer__link" href="#">苏公网安备 32050602011277号</a>
+  </footer>
+
+  <script src="js/captcha.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
