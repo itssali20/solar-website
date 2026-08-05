@@ -26,31 +26,64 @@
     var self = this;
     canvas.addEventListener('click', function () { self.refresh(); });
 
+    // The canvas is displayed much smaller on phones than its default backing
+    // store, which blurs the glyphs. Re-sync the two on load and on resize.
+    this.syncSize();
+    window.addEventListener('resize', function () {
+      self.syncSize();
+      self.draw();
+    });
+
     this.refresh();
   }
+
+  /** Match the backing store to the CSS box (times device pixel ratio). */
+  Captcha.prototype.syncSize = function () {
+    var rect = this.canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+
+    var dpr = window.devicePixelRatio || 1;
+    var w = Math.round(rect.width * dpr);
+    var h = Math.round(rect.height * dpr);
+
+    if (this.canvas.width !== w || this.canvas.height !== h) {
+      this.canvas.width = w;
+      this.canvas.height = h;
+    }
+  };
 
   /** Fetch a fresh code from the server and draw it. */
   Captcha.prototype.refresh = function () {
     var self = this;
     return fetch('/api/captcha', { credentials: 'same-origin' })
-      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        if (!r.ok) throw new Error('captcha request failed: ' + r.status);
+        return r.json();
+      })
       .then(function (data) {
         self.glyphs = (data && data.glyphs) || [];
+        self.syncSize();
         self.draw();
       })
       .catch(function () {
-        self.drawMessage('!');
+        self.drawMessage('tap to retry');
       });
   };
 
+  /** Visible fallback so a failed request never leaves an empty box. */
   Captcha.prototype.drawMessage = function (msg) {
     var ctx = this.ctx;
-    ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-    ctx.fillStyle = '#999';
-    ctx.font = '16px Arial';
+    var w = this.canvas.width;
+    var h = this.canvas.height;
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#F4F4F4';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#B00020';
+    ctx.font = Math.max(9, h * 0.26) + 'px Arial, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(msg, this.canvas.width / 2, this.canvas.height / 2);
+    ctx.fillText(msg, w / 2, h / 2);
   };
 
   Captcha.prototype.draw = function () {
@@ -62,12 +95,16 @@
     ctx.clearRect(0, 0, w, h);
     if (!glyphs.length) return;
 
+    // Everything scales off the canvas height so the drawing stays legible
+    // whether the box is 60px tall on desktop or 24px on a phone.
+    var k = h / 60;
+
     // Faint background curves
     for (var c = 0; c < 4; c++) {
       ctx.beginPath();
       ctx.strokeStyle = pick(COLORS);
       ctx.globalAlpha = 0.35;
-      ctx.lineWidth = 1;
+      ctx.lineWidth = Math.max(1, 1 * k);
       ctx.moveTo(randInt(0, w * 0.3), randInt(0, h));
       ctx.bezierCurveTo(
         randInt(0, w), randInt(0, h),
@@ -81,9 +118,9 @@
     // Characters
     var slot = w / (glyphs.length + 0.5);
     for (var j = 0; j < glyphs.length; j++) {
-      var size = randInt(28, 38);
+      var size = randInt(28, 38) * k;
       var x = slot * (j + 0.55);
-      var y = h / 2 + randInt(-4, 6);
+      var y = h / 2 + randInt(-4, 6) * k;
 
       ctx.save();
       ctx.translate(x, y);
@@ -101,7 +138,7 @@
     for (var n = 0; n < 30; n++) {
       ctx.fillStyle = pick(COLORS);
       ctx.beginPath();
-      ctx.arc(randInt(0, w), randInt(0, h), randInt(1, 2), 0, Math.PI * 2);
+      ctx.arc(randInt(0, w), randInt(0, h), Math.max(0.5, randInt(1, 2) * k), 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
