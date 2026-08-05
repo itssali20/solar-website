@@ -10,6 +10,7 @@ const cookieParser = require('cookie-parser');
 
 const { db } = require('./lib/db');
 const { adminCount, createAdmin } = require('./lib/auth');
+const createSessionStore = require('./lib/session-store');
 const publicRoutes = require('./routes/public');
 const adminRoutes = require('./routes/admin');
 
@@ -32,9 +33,18 @@ if (!process.env.SESSION_SECRET) {
   );
 }
 
+if (process.env.NODE_ENV === 'production') {
+  console.log(
+    '[info] NODE_ENV=production: session cookies are HTTPS-only. ' +
+    'Over plain HTTP, logins will appear to succeed but will not persist.'
+  );
+}
+
 app.use(
   session({
     name: 'sid',
+    // Persisted in SQLite so logins and captchas survive restarts and deploys.
+    store: createSessionStore(session),
     secret: process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex'),
     resave: false,
     saveUninitialized: true, // needed so the captcha can be stored pre-login
@@ -46,6 +56,11 @@ app.use(
     }
   })
 );
+
+// Healthcheck for the platform's uptime probe.
+app.get('/api/health', (req, res) => {
+  res.json({ ok: true, uptime: Math.round(process.uptime()) });
+});
 
 app.use('/api', publicRoutes);
 app.use('/api/admin', adminRoutes);
